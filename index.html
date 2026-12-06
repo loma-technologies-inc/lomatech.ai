@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loma Technologies</title>
-<meta name="description" content="Loma Technologies builds personal AI agents, engineered first for security and reliability.">
+<meta name="description" content="Loma Technologies builds personal AI agents, and the security underneath them.">
 <meta name="theme-color" content="#0b0d0e">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
@@ -41,13 +41,21 @@
 	}
 
 	main {
-		position: fixed;
-		inset: 0;
+		position: relative;
+		min-height: 100vh;
+		min-height: 100svh;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
+		gap: 64px;
 		padding: clamp(24px, 5vw, 56px);
+		background: linear-gradient(to top, rgba(11, 13, 14, 0.92) 0%, rgba(11, 13, 14, 0.6) 35%, rgba(11, 13, 14, 0) 70%);
 		pointer-events: none;
+	}
+
+	.bottom {
+		display: grid;
+		gap: 48px;
 	}
 
 	h1 {
@@ -56,16 +64,54 @@
 		letter-spacing: 0.24em;
 	}
 
-	footer {
+	section {
 		display: grid;
-		gap: 20px;
+		grid-template-columns: minmax(0, 34rem) minmax(0, 22rem);
+		justify-content: space-between;
+		align-items: end;
+		gap: 40px 64px;
 	}
 
-	p {
-		max-width: 26ch;
-		font-size: clamp(18px, 2.2vw, 28px);
-		line-height: 1.35;
-		letter-spacing: 0;
+	h2 {
+		font-size: clamp(26px, 3.4vw, 44px);
+		font-weight: 400;
+		line-height: 1.15;
+		letter-spacing: -0.01em;
+	}
+
+	section p {
+		margin-top: 20px;
+		max-width: 38ch;
+		color: var(--quiet);
+		font-size: 15px;
+		line-height: 1.6;
+	}
+
+	ol {
+		list-style: none;
+		padding: 0;
+		display: grid;
+		gap: 18px;
+		counter-reset: principle;
+	}
+
+	li {
+		display: grid;
+		grid-template-columns: 3ch 1fr;
+		gap: 4px 12px;
+		padding-top: 14px;
+		border-top: 1px solid rgba(190, 208, 200, 0.18);
+		counter-increment: principle;
+	}
+
+	li::before {
+		content: counter(principle, decimal-leading-zero);
+		grid-row: span 2;
+		color: var(--quiet);
+	}
+
+	li span {
+		color: var(--quiet);
 	}
 
 	a {
@@ -79,16 +125,32 @@
 	a:focus-visible {
 		color: var(--text);
 	}
+
+	@media (max-width: 760px) {
+		section {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
 </style>
 </head>
 <body>
 <canvas aria-hidden="true"></canvas>
 <main>
 	<h1>Loma Technologies, Inc.</h1>
-	<footer>
-		<p>We build personal AI agents, engineered first for security and reliability.</p>
+	<div class="bottom">
+		<section>
+			<div>
+				<h2>Agents will win on trust, not capability.</h2>
+				<p>Loma Technologies builds personal AI agents, and the security underneath them, so people and the businesses they deal with can trust what an agent does.</p>
+			</div>
+			<ol>
+				<li>Sealed by design<span>Each agent reaches only what its job needs.</span></li>
+				<li>Approved by you<span>Nothing permanent happens without a person's OK.</span></li>
+				<li>Verified, not assumed<span>Built so trust can be checked, not taken on our word.</span></li>
+			</ol>
+		</section>
 		<a href="mailto:hello@lomatech.ai">hello@lomatech.ai</a>
-	</footer>
+	</div>
 </main>
 <script>
 	const canvas = document.querySelector("canvas");
