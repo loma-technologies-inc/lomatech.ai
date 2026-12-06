@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loma Technologies</title>
+<meta name="description" content="Loma Technologies, Inc.">
+<meta name="theme-color" content="#0b0d0e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+	:root {
+		color-scheme: dark;
+		--ground: #0b0d0e;
+		--text: #d9dedb;
+		--quiet: #7d8682;
+	}
+
+	* {
+		box-sizing: border-box;
+		margin: 0;
+	}
+
+	html,
+	body {
+		height: 100%;
+		background: var(--ground);
+		color: var(--text);
+	}
+
+	body {
+		font: 13px/1.5 ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+		letter-spacing: 0.02em;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	canvas {
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	main {
+		position: fixed;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding: clamp(24px, 5vw, 56px);
+		pointer-events: none;
+	}
+
+	h1 {
+		font: inherit;
+		text-transform: uppercase;
+		letter-spacing: 0.24em;
+	}
+
+	a {
+		color: var(--quiet);
+		text-decoration: none;
+		pointer-events: auto;
+		transition: color 0.2s;
+	}
+
+	a:hover,
+	a:focus-visible {
+		color: var(--text);
+	}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<main>
+	<h1>Loma Technologies, Inc.</h1>
+	<a href="mailto:hello@lomatech.ai">hello@lomatech.ai</a>
+</main>
+<script>
+	const canvas = document.querySelector("canvas");
+	const context = canvas.getContext("2d");
+	const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+	const permutation = new Uint8Array(512);
+	{
+		const values = Array.from({ length: 256 }, (_, i) => i);
+		let seed = 7;
+		for (let i = 255; i > 0; i--) {
+			seed = (seed * 16807) % 2147483647;
+			const j = seed % (i + 1);
+			[values[i], values[j]] = [values[j], values[i]];
+		}
+		for (let i = 0; i < 512; i++) permutation[i] = values[i & 255];
+	}
+
+	const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+	const lerp = (a, b, t) => a + (b - a) * t;
+	const gradient = (hash, x, y, z) => {
+		const h = hash & 15;
+		const u = h < 8 ? x : y;
+		const v = h < 4 ? y : h === 12 || h === 14 ? x : z;
+		return (h & 1 ? -u : u) + (h & 2 ? -v : v);
+	};
+
+	function noise(x, y, z) {
+		const X = Math.floor(x) & 255;
+		const Y = Math.floor(y) & 255;
+		const Z = Math.floor(z) & 255;
+		x -= Math.floor(x);
+		y -= Math.floor(y);
+		z -= Math.floor(z);
+		const u = fade(x);
+		const v = fade(y);
+		const w = fade(z);
+		const p = permutation;
+		const A = p[X] + Y;
+		const AA = p[A] + Z;
+		const AB = p[A + 1] + Z;
+		const B = p[X + 1] + Y;
+		const BA = p[B] + Z;
+		const BB = p[B + 1] + Z;
+		return lerp(
+			lerp(
+				lerp(gradient(p[AA], x, y, z), gradient(p[BA], x - 1, y, z), u),
+				lerp(gradient(p[AB], x, y - 1, z), gradient(p[BB], x - 1, y - 1, z), u),
+				v,
+			),
+			lerp(
+				lerp(gradient(p[AA + 1], x, y, z - 1), gradient(p[BA + 1], x - 1, y, z - 1), u),
+				lerp(gradient(p[AB + 1], x, y - 1, z - 1), gradient(p[BB + 1], x - 1, y - 1, z - 1), u),
+				v,
+			),
+			w,
+		);
+	}
+
+	const CELL = 9;
+	const STEP = 0.07;
+	let columns = 0;
+	let rows = 0;
+	let field = new Float32Array(0);
+	let scale = 1;
+
+	function resize() {
+		const ratio = Math.min(devicePixelRatio || 1, 2);
+		canvas.width = innerWidth * ratio;
+		canvas.height = innerHeight * ratio;
+		context.setTransform(ratio, 0, 0, ratio, 0, 0);
+		columns = Math.ceil(innerWidth / CELL) + 1;
+		rows = Math.ceil(innerHeight / CELL) + 1;
+		field = new Float32Array(columns * rows);
+		scale = 1 / Math.max(innerWidth, innerHeight);
+	}
+
+	function height(x, y, t) {
+		const nx = x * scale;
+		const ny = y * scale;
+		const dx = nx - 0.62;
+		const dy = ny - 0.42;
+		const hill = Math.exp(-(dx * dx + dy * dy) * 7);
+		return hill * 0.9 + noise(nx * 2.2, ny * 2.2, t) * 0.55 + noise(nx * 5, ny * 5, t * 1.6) * 0.12;
+	}
+
+	function draw(t) {
+		for (let j = 0; j < rows; j++) {
+			for (let i = 0; i < columns; i++) {
+				field[j * columns + i] = height(i * CELL, j * CELL, t);
+			}
+		}
+
+		context.clearRect(0, 0, innerWidth, innerHeight);
+		const quiet = new Path2D();
+		const index = new Path2D();
+
+		for (let j = 0; j < rows - 1; j++) {
+			for (let i = 0; i < columns - 1; i++) {
+				const a = field[j * columns + i];
+				const b = field[j * columns + i + 1];
+				const c = field[(j + 1) * columns + i + 1];
+				const d = field[(j + 1) * columns + i];
+				const low = Math.ceil(Math.min(a, b, c, d) / STEP);
+				const high = Math.floor(Math.max(a, b, c, d) / STEP);
+				const x = i * CELL;
+				const y = j * CELL;
+
+				for (let level = low; level <= high; level++) {
+					const v = level * STEP;
+					const points = [];
+					if ((a < v) !== (b < v)) points.push(x + ((v - a) / (b - a)) * CELL, y);
+					if ((b < v) !== (c < v)) points.push(x + CELL, y + ((v - b) / (c - b)) * CELL);
+					if ((d < v) !== (c < v)) points.push(x + ((v - d) / (c - d)) * CELL, y + CELL);
+					if ((a < v) !== (d < v)) points.push(x, y + ((v - a) / (d - a)) * CELL);
+					const path = level % 5 === 0 ? index : quiet;
+					for (let k = 0; k + 3 < points.length; k += 4) {
+						path.moveTo(points[k], points[k + 1]);
+						path.lineTo(points[k + 2], points[k + 3]);
+					}
+				}
+			}
+		}
+
+		context.lineWidth = 1;
+		context.strokeStyle = "rgba(160, 178, 170, 0.16)";
+		context.stroke(quiet);
+		context.strokeStyle = "rgba(190, 208, 200, 0.38)";
+		context.stroke(index);
+	}
+
+	let last = 0;
+	function frame(now) {
+		if (now - last > 50) {
+			last = now;
+			draw(now / 40000);
+		}
+		if (!still.matches) requestAnimationFrame(frame);
+	}
+
+	addEventListener("resize", () => {
+		resize();
+		draw(last / 40000);
+	});
+	still.addEventListener("change", () => {
+		if (!still.matches) requestAnimationFrame(frame);
+	});
+
+	resize();
+	draw(0);
+	if (!still.matches) requestAnimationFrame(frame);
+</script>
+</body>
+</html>
