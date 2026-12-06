@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loma Technologies</title>
-<meta name="description" content="Loma Technologies, Inc.">
+<meta name="description" content="Loma Technologies builds personal AI agents, engineered first for security and reliability.">
 <meta name="theme-color" content="#0b0d0e">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
@@ -56,6 +56,18 @@
 		letter-spacing: 0.24em;
 	}
 
+	footer {
+		display: grid;
+		gap: 20px;
+	}
+
+	p {
+		max-width: 26ch;
+		font-size: clamp(18px, 2.2vw, 28px);
+		line-height: 1.35;
+		letter-spacing: 0;
+	}
+
 	a {
 		color: var(--quiet);
 		text-decoration: none;
@@ -73,7 +85,10 @@
 <canvas aria-hidden="true"></canvas>
 <main>
 	<h1>Loma Technologies, Inc.</h1>
-	<a href="mailto:hello@lomatech.ai">hello@lomatech.ai</a>
+	<footer>
+		<p>We build personal AI agents, engineered first for security and reliability.</p>
+		<a href="mailto:hello@lomatech.ai">hello@lomatech.ai</a>
+	</footer>
 </main>
 <script>
 	const canvas = document.querySelector("canvas");
